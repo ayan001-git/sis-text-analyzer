@@ -28,10 +28,10 @@ var (
 // Result counts Unicode code points, not bytes or visual grapheme clusters.
 // Words are whitespace-separated fields; punctuation stays part of a word.
 type Result struct {
-	Words      int
-	Characters int
-	Letters    int
-	Digits     int
+	Words      int `json:"words"`
+	Characters int `json:"characters"`
+	Letters    int `json:"letters"`
+	Digits     int `json:"digits"`
 }
 
 type Task struct {
@@ -77,8 +77,12 @@ func NewService() *Service {
 	return &Service{tasks: make(map[int]Task), nextID: 1, analyzer: TextAnalyzer{}}
 }
 
+func validText(text string) bool {
+	return utf8.ValidString(text) && strings.TrimSpace(text) != ""
+}
+
 func (s *Service) Create(text string) (Task, error) {
-	if !utf8.ValidString(text) || strings.TrimSpace(text) == "" {
+	if !validText(text) {
 		return Task{}, ErrInvalidInput
 	}
 	s.mu.Lock()
